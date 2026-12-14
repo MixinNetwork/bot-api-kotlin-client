@@ -1,6 +1,7 @@
 package one.mixin.bot.blaze
 
 import com.google.gson.annotations.SerializedName
+import one.mixin.bot.extension.base64UrlEncode
 
 // {
 //    "id": "71639e3f-561c-4cbb-b995-4996a72b46b3",
@@ -32,6 +33,13 @@ data class MsgParam(
     @SerializedName("data") var data: String? = null,
     @SerializedName("status") var status: String? = null,
 ) {
+    @SerializedName("data_base64")
+    private var dataBase64: String? = null
+
+    internal fun forCreateMessage(): MsgParam = copy(data = null).also {
+        it.dataBase64 = data?.toByteArray()?.base64UrlEncode()
+    }
+
     override fun toString(): String {
         return "MsgParam(messageId='$messageId', category=$category, conversionId=$conversionId, representativeId=$representativeId, data=$data, status=$status)"
     }

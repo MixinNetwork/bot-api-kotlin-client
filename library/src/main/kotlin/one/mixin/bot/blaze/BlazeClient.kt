@@ -155,10 +155,11 @@ fun sendMsg(webSocket: WebSocket, action: Action, msgParam: MsgParam?): Boolean 
     if (action == Action.CREATE_MESSAGE && msgParam?.conversionId.isNullOrEmpty()) {
         return false
     }
-    if (msgParam?.data != null) {
-        msgParam.data = msgParam.data!!.toByteArray().base64Encode()
+    val requestParams = when (action) {
+        Action.CREATE_MESSAGE -> msgParam?.forCreateMessage()
+        else -> msgParam?.copy(data = msgParam.data?.toByteArray()?.base64Encode())
     }
-    val blazeMsg = BlazeMsg(UUID.randomUUID().toString(), action.toString(), msgParam)
+    val blazeMsg = BlazeMsg(UUID.randomUUID().toString(), action.toString(), requestParams)
     return webSocket.send(encode(blazeMsg))
 }
 
