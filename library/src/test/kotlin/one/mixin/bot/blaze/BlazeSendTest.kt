@@ -1,5 +1,6 @@
 package one.mixin.bot.blaze
 
+import com.google.gson.Gson
 import com.google.gson.JsonParser
 import okhttp3.Request
 import okhttp3.WebSocket
@@ -7,6 +8,9 @@ import okio.ByteString
 import one.mixin.bot.util.decode
 import one.mixin.bot.util.decodeAs
 import one.mixin.bot.util.encode
+import one.mixin.bot.vo.Account
+import one.mixin.bot.vo.User
+import one.mixin.bot.vo.generateTextMessageRequest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -86,6 +90,35 @@ class BlazeSendTest {
 
         assertEquals("abc", message.data)
         assertEquals("YWJj", message.dataBase64)
+    }
+
+    @Test
+    fun `inbound data_base64 only decodes url-safe payload when data is absent`() {
+        val bytes = encode("""{"id":"event","action":"CREATE_MESSAGE","data":{"data_base64":"8J-Svw"}}""")
+
+        val message = requireNotNull(decodeAs(bytes, decodeData = true).data)
+
+        assertEquals("💿", message.data)
+        assertEquals("8J-Svw", message.dataBase64)
+    }
+
+    @Test
+    fun `http MessageRequest uses data_base64 and optional conversation_checksum`() {
+        val req = generateTextMessageRequest("sender", "recipient", "msg", "💿", conversationChecksum = "chk")
+        val json = JsonParser.parseString(Gson().toJson(req)).asJsonObject
+
+        assertEquals("8J-Svw", json["data_base64"]?.asString)
+        assertEquals("chk", json["conversation_checksum"]?.asString)
+        assertFalse(json.has("data"))
+    }
+
+    @Test
+    fun `Account and User read pin_token_base64 without pin_token`() {
+        val account = Gson().fromJson("""{"user_id":"u","session_id":"s","type":"user","identity_number":"1","relationship":"ME","phone":"","pin_token_base64":"8J-Svw","code_id":"c","code_url":"u","created_at":"t","receive_message_source":"E","has_pin":true,"accept_conversation_source":"E","accept_search_source":"E","has_emergency_contact":false,"fiat_currency":"USD","tip_key_base64":"","tip_counter":1,"has_safe":true}""", Account::class.java)
+        val user = Gson().fromJson("""{"user_id":"u","session_id":"s","pin_token_base64":"8J-Svw","identity_number":"1","full_name":"n","avatar_url":"","created_at":"t"}""", User::class.java)
+
+        assertEquals("8J-Svw", account.pinToken)
+        assertEquals("8J-Svw", user.pinToken)
     }
 
     private class RecordingWebSocket : WebSocket {

@@ -32,6 +32,7 @@ data class MsgParam(
     @SerializedName("recipient_id") var representativeId: String? = null,
     @SerializedName("data") var data: String? = null,
     @SerializedName("status") var status: String? = null,
+    @SerializedName("conversation_checksum") var conversationChecksum: String? = null,
 ) {
     @SerializedName("data_base64")
     private var dataBase64: String? = null
