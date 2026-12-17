@@ -19,7 +19,7 @@ data class Account(
     var phone: String,
     @SerializedName("avatar_base64")
     val avatarBase64: String?,
-    @SerializedName("pin_token")
+    @SerializedName(value = "pin_token_base64", alternate = ["pin_token"])
     var pinToken: String,
     @SerializedName("code_id")
     val codeId: String,

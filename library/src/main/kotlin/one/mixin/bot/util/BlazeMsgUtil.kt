@@ -4,7 +4,7 @@ import com.google.gson.Gson
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
 import one.mixin.bot.blaze.BlazeMsg
-import one.mixin.bot.extension.base64Decode
+import one.mixin.bot.extension.base64UrlOrStdDecode
 
 fun encode(blazeMsg: BlazeMsg): ByteString {
     val data = Gson().toJson(blazeMsg)
@@ -27,8 +27,11 @@ fun decodeAs(
     println(data)
     val blazeMsg = Gson().fromJson(data, BlazeMsg::class.java)
     if (decodeData) {
-        if (blazeMsg?.data != null && blazeMsg.data?.data != null) {
-            blazeMsg.data!!.data = (blazeMsg.data!!.data).base64Decode().toByteString().utf8()
+        blazeMsg?.data?.let { msgData ->
+            val raw = msgData.dataBase64 ?: msgData.data
+            if (raw != null) {
+                msgData.data = raw.base64UrlOrStdDecode().toByteString().utf8()
+            }
         }
     }
 

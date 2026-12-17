@@ -7,7 +7,7 @@ data class User(
     val userId: String,
     @SerializedName("session_id")
     val sessionId: String,
-    @SerializedName("pin_token")
+    @SerializedName(value = "pin_token_base64", alternate = ["pin_token"])
     val pinToken: String,
     @SerializedName("identity_number")
     val identityNumber: String,

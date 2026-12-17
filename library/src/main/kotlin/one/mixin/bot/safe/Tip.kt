@@ -3,9 +3,9 @@ package one.mixin.bot.safe
 import one.mixin.bot.HttpClient
 import one.mixin.bot.encryptPin
 import one.mixin.bot.encryptTipPin
-import one.mixin.bot.extension.base64Decode
 import one.mixin.bot.extension.base64UrlDecode
 import one.mixin.bot.extension.base64UrlEncode
+import one.mixin.bot.extension.base64UrlOrStdDecode
 import one.mixin.bot.extension.hexStringToByteArray
 import one.mixin.bot.extension.toHex
 import one.mixin.bot.util.decryptPinToken
@@ -27,7 +27,7 @@ fun updateTipPin(
     pinTokenBase64: String,
     legacyPin: String,
 ): Account {
-    val pinToken = decryptPinToken(pinTokenBase64.base64Decode(), sessionKeyBase64.base64UrlDecode())
+    val pinToken = decryptPinToken(pinTokenBase64.base64UrlOrStdDecode(), sessionKeyBase64.base64UrlDecode())
     val now = System.currentTimeMillis() * 1_000_000
     val encryptedLegacyPin = encryptPin(pinToken, legacyPin.toByteArray(), now)
     val tipPub = tipPubHex.hexStringToByteArray()
@@ -52,7 +52,7 @@ fun registerSafe(
     sessionKeyBase64: String,
     pinTokenBase64: String,
 ): Account {
-    val pinToken = decryptPinToken(pinTokenBase64.base64Decode(), sessionKeyBase64.base64UrlDecode())
+    val pinToken = decryptPinToken(pinTokenBase64.base64UrlOrStdDecode(), sessionKeyBase64.base64UrlDecode())
     val seed = safeSeedHex.hexStringToByteArray()
     val keyPair = newKeyPairFromSeed(seed)
     val safePkHex = keyPair.publicKey.toHex()
